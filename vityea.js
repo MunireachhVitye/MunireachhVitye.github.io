@@ -75,12 +75,20 @@ function parseIOSDate(dateStr) {
 
 
 
-function fetchNews(bypass) {
+async function fetchNews(bypass) {
     if (window.location.pathname === '/' || window.location.pathname === '/index.html' || window.location.pathname === '/Users/mac/Documents/GitHub/MunireachhVitye.github.io/index.html' || bypass === true) {
         //For some reason each browsers are high on crack so we added Math.random() and Date.now() to decache and to roast your internet connection.
-    fetch('./news.json?'+Math.random()+'&timestamp='+Date.now())
-    .then(response => response.json())
-    .then(data => {
+    const response = awaitfetch('./news.json', {
+        cache: "no-cache"
+    })
+    if (!response.ok) {
+        console.error('Error fetching news:', response.status, response.statusText);
+        const newsUpdatesDiv = document.getElementById('newsUpdates');
+        newsUpdatesDiv.innerHTML = '<p>Bro your internet connection is laggy asf. Please wait until you have more FPS then click <button onclick="fetchNews()" class="btn black border">Refresh</button> to try again. '+new Date()+'</p>';
+        throw new Error("HTTP " + response.status);
+    }
+    else {
+        data = await response.json();
         const newsUpdatesDiv = document.getElementById('newsUpdates');
         newsUpdatesDiv.innerHTML = ''; // Clear existing content
 
@@ -146,12 +154,7 @@ return newsUpdatesDiv.appendChild(newsItem);
         }
         newsItem.innerHTML = `Date: ${parseIOSDate(item.date)}<br>${nameProtocol()}${editedContent()}<br>Type: ${typeContent(item.type)}<br>${item.content}<br>${checkedit()}`;
         newsUpdatesDiv.appendChild(newsItem);
-    })
-    .catch(error => {
-        console.error('Error fetching news:', error);
-        const newsUpdatesDiv = document.getElementById('newsUpdates');
-        newsUpdatesDiv.innerHTML = '<p>Bro your internet connection is laggy asf. Please wait until you have more FPS then click <button onclick="fetchNews()" class="btn black border">Refresh</button> to try again. '+new Date()+'</p>';
-    });
+    }
 }
 else return console.log("Not on index page nor bypass is true.");
 }
