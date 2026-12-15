@@ -78,7 +78,7 @@ function parseIOSDate(dateStr) {
 async function fetchNews(bypass) {
     if (window.location.pathname === '/' || window.location.pathname === '/index.html' || window.location.pathname === '/Users/mac/Documents/GitHub/MunireachhVitye.github.io/index.html' || bypass === true) {
         //For some reason each browsers are high on crack so we added Math.random() and Date.now() to decache and to roast your internet connection.
-    const response = awaitfetch('./news.json', {
+    const response = await fetch('./news.json', {
         cache: "no-cache"
     })
     if (!response.ok) {
